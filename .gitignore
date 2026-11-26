@@ -1,0 +1,7 @@
+out/
+dados/
+*.class
+.idea/
+.vscode/
+versao-antiga/
+versao-telas/
