@@ -4,17 +4,17 @@ Trabalho final de Linguagem de Programação II (IMD/UFRN). Fizemos um sistema d
 
 ## Equipe
 
-| Nome | Matrícula |
-|------|-----------|
-| Guilherme Megiatto |  |
-| Douglas Nunes da Silva |  |
-| Pedro Henrique Fernandes Silva |  |
+| Nome |
+|------|
+| Guilherme Megiatto |
+| Douglas Nunes da Silva |
+| Pedro Henrique Fernandes Silva |
 
 Repositório: https://github.com/Guilherme-AMS/biblioteca-lp2
 
 ## Como compilar e rodar
 
-Usamos só o JDK 17, sem Maven nem bibliotecas externas. Na pasta do projeto:
+Usamos o JDK 17. Na pasta do projeto:
 
 ```
 javac -d out $(find src -name "*.java")
