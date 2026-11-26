@@ -6,7 +6,7 @@ Trabalho final de Linguagem de Programação II (IMD/UFRN). Fizemos um sistema d
 
 | Nome |
 |------|
-| Guilherme Megiatto |
+| Guilherme Arboés Megiatto de Souza |
 | Douglas Nunes da Silva |
 | Pedro Henrique Fernandes Silva |
 
