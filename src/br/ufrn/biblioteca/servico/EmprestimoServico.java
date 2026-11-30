@@ -123,4 +123,7 @@ public class EmprestimoServico {
     public void pagarMulta(Multa multa) throws BibliotecaException {
         multa.pagar();
     }
+    public void perdoarMulta(Multa multa, String motivo) throws BibliotecaException {
+        multa.perdoar(motivo);
+    }
 }

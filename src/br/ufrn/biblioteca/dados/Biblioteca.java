@@ -9,6 +9,7 @@ import br.ufrn.biblioteca.modelo.Exemplar;
 import br.ufrn.biblioteca.modelo.Leitor;
 import br.ufrn.biblioteca.modelo.Material;
 import br.ufrn.biblioteca.modelo.Multa;
+import br.ufrn.biblioteca.modelo.Pessoa;
 import br.ufrn.biblioteca.modelo.Reserva;
 import br.ufrn.biblioteca.modelo.Usuario;
 
@@ -19,6 +20,7 @@ public class Biblioteca implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    private ArrayList<Pessoa> pessoas = new ArrayList<>();
     private ArrayList<Usuario> usuarios = new ArrayList<>();
     private ArrayList<Autor> autores = new ArrayList<>();
     private ArrayList<Material> materiais = new ArrayList<>();
@@ -32,22 +34,80 @@ public class Biblioteca implements Serializable {
         return proximoId++;
     }
 
-    // Usuários
+    // Pessoas
+
+    public void adicionarPessoa(Pessoa pessoa) throws DadoInvalidoException {
+        if (pessoa.getCpf().length() != 11) {
+            throw new DadoInvalidoException("O CPF precisa ter 11 dígitos.");
+        }
+        if (buscarPessoaPorCpf(pessoa.getCpf()) != null) {
+            throw new DadoInvalidoException("Já existe uma pessoa com o CPF " + pessoa.getCpfFormatado() + ".");
+        }
+        pessoas.add(pessoa);
+    }
+
+    public Pessoa buscarPessoaPorId(int id) {
+        for (Pessoa pessoa : pessoas) {
+            if (pessoa.getId() == id) {
+                return pessoa;
+            }
+        }
+        return null;
+    }
+
+    public Pessoa buscarPessoaPorCpf(String cpf) {
+        String procurado = cpf.replaceAll("\\D", "");
+        for (Pessoa pessoa : pessoas) {
+            if (pessoa.getCpf().equals(procurado)) {
+                return pessoa;
+            }
+        }
+        return null;
+    }
+
+    public Leitor buscarLeitorPorId(int id) {
+        Pessoa pessoa = buscarPessoaPorId(id);
+        if (pessoa instanceof Leitor) {
+            return (Leitor) pessoa;
+        }
+        return null;
+    }
+
+    public ArrayList<Leitor> listarLeitores() {
+        ArrayList<Leitor> leitores = new ArrayList<>();
+        for (Pessoa pessoa : pessoas) {
+            if (pessoa instanceof Leitor) {
+                leitores.add((Leitor) pessoa);
+            }
+        }
+        return leitores;
+    }
+
+    // remove o acesso ao sistema, se houver, sai junto com a pessoa.
+    public void removerLeitor(Leitor leitor) throws DadoInvalidoException {
+        if (!emprestimosAtivosDe(leitor).isEmpty()) {
+            throw new DadoInvalidoException(leitor.getNome() + " ainda está com empréstimo ativo.");
+        }
+        Usuario acesso = buscarUsuarioDaPessoa(leitor);
+        if (acesso != null) {
+            usuarios.remove(acesso);
+        }
+        pessoas.remove(leitor);
+    }
+
+    // Usuários (acesso ao sistema)
 
     public void adicionarUsuario(Usuario usuario) throws DadoInvalidoException {
+        if (!pessoas.contains(usuario.getPessoa())) {
+            throw new DadoInvalidoException("Cadastre a pessoa antes de criar o acesso dela.");
+        }
+        if (buscarUsuarioDaPessoa(usuario.getPessoa()) != null) {
+            throw new DadoInvalidoException(usuario.getNome() + " já tem acesso ao sistema.");
+        }
         if (buscarUsuarioPorLogin(usuario.getLogin()) != null) {
             throw new DadoInvalidoException("Já existe um usuário com o login " + usuario.getLogin() + ".");
         }
         usuarios.add(usuario);
-    }
-
-    public Usuario buscarUsuarioPorId(int id) {
-        for (Usuario usuario : usuarios) {
-            if (usuario.getId() == id) {
-                return usuario;
-            }
-        }
-        return null;
     }
 
     public Usuario buscarUsuarioPorLogin(String login) {
@@ -59,29 +119,14 @@ public class Biblioteca implements Serializable {
         return null;
     }
 
-    public Leitor buscarLeitorPorId(int id) {
-        Usuario usuario = buscarUsuarioPorId(id);
-        if (usuario instanceof Leitor) {
-            return (Leitor) usuario;
-        }
-        return null;
-    }
-
-    public ArrayList<Leitor> listarLeitores() {
-        ArrayList<Leitor> leitores = new ArrayList<>();
+    // Devolve null quando a pessoa não tem acesso ao sistema.
+    public Usuario buscarUsuarioDaPessoa(Pessoa pessoa) {
         for (Usuario usuario : usuarios) {
-            if (usuario instanceof Leitor) {
-                leitores.add((Leitor) usuario);
+            if (usuario.getPessoa() == pessoa) {
+                return usuario;
             }
         }
-        return leitores;
-    }
-
-    public void removerLeitor(Leitor leitor) throws DadoInvalidoException {
-        if (!emprestimosAtivosDe(leitor).isEmpty()) {
-            throw new DadoInvalidoException(leitor.getNome() + " ainda está com empréstimo ativo.");
-        }
-        usuarios.remove(leitor);
+        return null;
     }
 
     // Autores e materiais
@@ -291,6 +336,10 @@ public class Biblioteca implements Serializable {
             }
         }
         return lista;
+    }
+
+    public ArrayList<Pessoa> getPessoas() {
+        return pessoas;
     }
 
     public ArrayList<Usuario> getUsuarios() {

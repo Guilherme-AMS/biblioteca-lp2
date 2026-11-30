@@ -25,7 +25,7 @@ public class MenuLeitor extends Menu {
     }
 
     private Leitor leitor() {
-        return (Leitor) autenticacao.getUsuarioLogado();
+        return autenticacao.getUsuarioLogado().getLeitor();
     }
 
     @Override

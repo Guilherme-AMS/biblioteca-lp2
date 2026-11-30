@@ -1,15 +1,14 @@
-package br.ufrn.biblioteca.modelo;
+package br.ufrn.biblioteca.vinculos;
 
-public class Professor extends Leitor {
+import br.ufrn.biblioteca.modelo.Vinculo;
+
+public class VinculoProfessor extends Vinculo {
 
     private static final long serialVersionUID = 1L;
 
-    private final String siape;
     private String departamento;
 
-    public Professor(int id, String nome, String login, String senha, String siape, String departamento) {
-        super(id, nome, login, senha);
-        this.siape = siape;
+    public VinculoProfessor(String departamento) {
         this.departamento = departamento;
     }
 
@@ -33,10 +32,6 @@ public class Professor extends Leitor {
         return true;
     }
 
-    public String getSiape() {
-        return siape;
-    }
-
     public String getDepartamento() {
         return departamento;
     }
@@ -47,6 +42,6 @@ public class Professor extends Leitor {
 
     @Override
     public String toString() {
-        return super.toString() + " - Professor do " + departamento + ", SIAPE " + siape;
+        return "Professor do " + departamento;
     }
 }

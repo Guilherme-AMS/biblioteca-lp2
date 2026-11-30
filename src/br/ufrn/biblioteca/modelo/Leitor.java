@@ -1,31 +1,25 @@
 package br.ufrn.biblioteca.modelo;
 
-import br.ufrn.biblioteca.enums.Perfil;
-
-public abstract class Leitor extends Usuario {
+public class Leitor extends Pessoa {
 
     private static final long serialVersionUID = 1L;
 
-    public Leitor(int id, String nome, String login, String senha) {
-        super(id, nome, login, senha);
+    public Leitor(int id, String nome, String cpf, String endereco, String siape, Vinculo vinculo) {
+        super(id, nome, cpf, endereco, siape, vinculo);
     }
-
-    public abstract int getLimiteEmprestimos();
-
-    public abstract int getPrazoDias();
-
-    public abstract int getMaxRenovacoes();
-
+    public int getLimiteEmprestimos() {
+        return getVinculo().getLimiteEmprestimos();
+    }
+    public int getPrazoDias() {
+        return getVinculo().getPrazoDias();
+    }
+    public int getMaxRenovacoes() {
+        return getVinculo().getMaxRenovacoes();
+    }
     public boolean podeEmprestar() {
-        return true;
+        return getVinculo().podeEmprestar();
     }
-
     public boolean podeLevarTrabalhoAcademico() {
-        return false;
-    }
-
-    @Override
-    public Perfil getPerfil() {
-        return Perfil.LEITOR;
+        return getVinculo().podeLevarTrabalhoAcademico();
     }
 }

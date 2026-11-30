@@ -4,7 +4,6 @@ import br.ufrn.biblioteca.dados.Biblioteca;
 import br.ufrn.biblioteca.enums.Perfil;
 import br.ufrn.biblioteca.excecao.BibliotecaException;
 import br.ufrn.biblioteca.excecao.DadoInvalidoException;
-import br.ufrn.biblioteca.modelo.Administrador;
 import br.ufrn.biblioteca.modelo.Multa;
 import br.ufrn.biblioteca.servico.AutenticacaoServico;
 import br.ufrn.biblioteca.servico.DataSistema;
@@ -44,9 +43,8 @@ public class MenuAdministrador extends MenuBibliotecario {
 
     private void perdoarMulta() throws BibliotecaException {
         autenticacao.verificarPerfil(Perfil.ADMINISTRADOR);
-        Administrador administrador = (Administrador) autenticacao.getUsuarioLogado();
         Multa multa = lerMulta();
-        administrador.perdoarMulta(multa, entrada.lerTexto("Motivo do perdão: "));
+        emprestimoServico.perdoarMulta(multa, entrada.lerTexto("Motivo do perdão: "));
         salvar();
         System.out.println("Multa de R$ " + multa.getValor() + " de " + multa.getEmprestimo().getLeitor().getNome()
                 + " foi perdoada.");

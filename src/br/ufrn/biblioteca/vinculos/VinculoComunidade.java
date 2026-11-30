@@ -1,21 +1,17 @@
-package br.ufrn.biblioteca.modelo;
+package br.ufrn.biblioteca.vinculos;
 
+import br.ufrn.biblioteca.modelo.Vinculo;
 import br.ufrn.biblioteca.servico.DataSistema;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 
-public class MembroComunidade extends Leitor {
+public class VinculoComunidade extends Vinculo {
 
     private static final long serialVersionUID = 1L;
 
-    private String endereco;
     private LocalDate validadeCadastro;
 
-    public MembroComunidade(int id, String nome, String login, String senha, String endereco,
-                            LocalDate validadeCadastro) {
-        super(id, nome, login, senha);
-        this.endereco = endereco;
+    public VinculoComunidade(LocalDate validadeCadastro) {
         this.validadeCadastro = validadeCadastro;
     }
 
@@ -40,14 +36,6 @@ public class MembroComunidade extends Leitor {
         return !DataSistema.getHoje().isAfter(validadeCadastro);
     }
 
-    public String getEndereco() {
-        return endereco;
-    }
-
-    public void setEndereco(String endereco) {
-        this.endereco = endereco;
-    }
-
     public LocalDate getValidadeCadastro() {
         return validadeCadastro;
     }
@@ -58,7 +46,6 @@ public class MembroComunidade extends Leitor {
 
     @Override
     public String toString() {
-        String validade = validadeCadastro.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-        return super.toString() + " - Comunidade, cadastro válido até " + validade;
+        return "Comunidade, cadastro válido até " + DataSistema.formatar(validadeCadastro);
     }
 }

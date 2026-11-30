@@ -6,23 +6,25 @@ import br.ufrn.biblioteca.enums.Perfil;
 import br.ufrn.biblioteca.enums.TipoTrabalho;
 import br.ufrn.biblioteca.excecao.BibliotecaException;
 import br.ufrn.biblioteca.excecao.DadoInvalidoException;
-import br.ufrn.biblioteca.modelo.Aluno;
 import br.ufrn.biblioteca.modelo.Autor;
 import br.ufrn.biblioteca.modelo.Emprestimo;
 import br.ufrn.biblioteca.modelo.Exemplar;
 import br.ufrn.biblioteca.modelo.Leitor;
 import br.ufrn.biblioteca.modelo.Livro;
 import br.ufrn.biblioteca.modelo.Material;
-import br.ufrn.biblioteca.modelo.MembroComunidade;
 import br.ufrn.biblioteca.modelo.Multa;
 import br.ufrn.biblioteca.modelo.Periodico;
-import br.ufrn.biblioteca.modelo.Professor;
 import br.ufrn.biblioteca.modelo.Reserva;
 import br.ufrn.biblioteca.modelo.TrabalhoAcademico;
+import br.ufrn.biblioteca.modelo.Usuario;
+import br.ufrn.biblioteca.modelo.Vinculo;
 import br.ufrn.biblioteca.servico.AutenticacaoServico;
 import br.ufrn.biblioteca.servico.DataSistema;
 import br.ufrn.biblioteca.servico.EmprestimoServico;
 import br.ufrn.biblioteca.servico.ReservaServico;
+import br.ufrn.biblioteca.vinculos.VinculoAluno;
+import br.ufrn.biblioteca.vinculos.VinculoComunidade;
+import br.ufrn.biblioteca.vinculos.VinculoProfessor;
 
 public class MenuBibliotecario extends Menu {
 
@@ -260,19 +262,43 @@ public class MenuBibliotecario extends Menu {
             throw new DadoInvalidoException("Tipo de leitor inválido.");
         }
         String nome = entrada.lerTexto("Nome: ");
-        String login = entrada.lerTexto("Login: ");
-        String senha = entrada.lerTexto("Senha: ");
-        int id = biblioteca.gerarId();
-        Leitor leitor = switch (tipo) {
-            case 1 -> new Aluno(id, nome, login, senha, entrada.lerTexto("Matrícula: "), entrada.lerTexto("Curso: "));
-            case 2 -> new Professor(id, nome, login, senha, entrada.lerTexto("SIAPE: "),
-                    entrada.lerTexto("Departamento: "));
-            default -> new MembroComunidade(id, nome, login, senha, entrada.lerTexto("Endereço: "),
-                    entrada.lerData("Validade do cadastro (dd/mm/aaaa): "));
-        };
-        biblioteca.adicionarUsuario(leitor);
+        String cpf = entrada.lerTexto("CPF: ");
+        String endereco = entrada.lerTexto("Endereço: ");
+        String siape = null;
+        Vinculo vinculo;
+        switch (tipo) {
+            case 1:
+                 vinculo = new VinculoAluno(entrada.lerTexto("Matrícula: "), entrada.lerTexto("Curso: "));
+            case 2:
+                siape = entrada.lerTexto("SIAPE: ");
+                vinculo = new VinculoProfessor(entrada.lerTexto("Departamento: "));
+            default:
+                 vinculo = new VinculoComunidade(entrada.lerData("Validade do cadastro (dd/mm/aaaa): "));
+        }
+        // cria acesso ao leitor da comunidade, c aso seja desejado
+        String login = null;
+        String senha = null;
+        if (entrada.lerSimNao("Criar acesso ao sistema para essa pessoa? (s/n): ")) {
+            login = lerLoginLivre();
+            senha = entrada.lerTexto("Senha: ");
+        }
+        Leitor leitor = new Leitor(biblioteca.gerarId(), nome, cpf, endereco, siape, vinculo);
+        biblioteca.adicionarPessoa(leitor);
+        if (login != null) {
+            biblioteca.adicionarUsuario(new Usuario(leitor, login, senha, Perfil.LEITOR));
+        }
         salvar();
-        System.out.println(nome + " cadastrado(a) com id " + id + ".");
+        String acesso = login != null ? " Acesso criado com o login " + login + "." : " Sem acesso ao sistema.";
+        System.out.println(nome + " cadastrado(a) com id " + leitor.getId() + "." + acesso);
+    }
+
+    // checagem de login antes de salvar para verificar se esta livre ou nao esta pela metade.
+    private String lerLoginLivre() throws DadoInvalidoException {
+        String login = entrada.lerTexto("Login: ");
+        if (biblioteca.buscarUsuarioPorLogin(login) != null) {
+            throw new DadoInvalidoException("Já existe um usuário com o login " + login + ".");
+        }
+        return login;
     }
 
     private void listarLeitores() {
@@ -281,38 +307,46 @@ public class MenuBibliotecario extends Menu {
             return;
         }
         for (Leitor leitor : biblioteca.listarLeitores()) {
+            Usuario acesso = biblioteca.buscarUsuarioDaPessoa(leitor);
+            String login = acesso != null ? " [login: " + acesso.getLogin() + "]" : " [SEM ACESSO]";
             String situacao = biblioteca.leitorEstaBloqueado(leitor) ? " [BLOQUEADO]" : "";
-            System.out.println(leitor + situacao);
+            System.out.println(leitor + login + situacao);
         }
     }
 
-    private void alterarLeitor() throws DadoInvalidoException {
+    private void alterarLeitor() throws BibliotecaException {
         Leitor leitor = lerLeitor();
         String nome = entrada.lerTextoOpcional("Novo nome (Enter para manter): ");
         if (!nome.isEmpty()) {
             leitor.setNome(nome);
         }
-        if (leitor instanceof Aluno) {
-            Aluno aluno = (Aluno) leitor;
+        String endereco = entrada.lerTextoOpcional("Novo endereço (Enter para manter): ");
+        if (!endereco.isEmpty()) {
+            leitor.setEndereco(endereco);
+        }
+        Vinculo vinculo = leitor.getVinculo();
+        if (vinculo instanceof VinculoAluno) {
+            VinculoAluno aluno = (VinculoAluno) vinculo;
             String curso = entrada.lerTextoOpcional("Novo curso (Enter para manter): ");
             if (!curso.isEmpty()) {
                 aluno.setCurso(curso);
             }
-            aluno.setVinculoAtivo(entrada.lerSimNao("Vínculo ativo? (s/n): "));
-        } else if (leitor instanceof Professor) {
+            aluno.setAtivo(entrada.lerSimNao("Vínculo ativo? (s/n): "));
+        } else if (vinculo instanceof VinculoProfessor) {
             String departamento = entrada.lerTextoOpcional("Novo departamento (Enter para manter): ");
             if (!departamento.isEmpty()) {
-                ((Professor) leitor).setDepartamento(departamento);
+                ((VinculoProfessor) vinculo).setDepartamento(departamento);
             }
-        } else if (leitor instanceof MembroComunidade) {
-            MembroComunidade membro = (MembroComunidade) leitor;
-            String endereco = entrada.lerTextoOpcional("Novo endereço (Enter para manter): ");
-            if (!endereco.isEmpty()) {
-                membro.setEndereco(endereco);
-            }
+        } else if (vinculo instanceof VinculoComunidade) {
             if (entrada.lerSimNao("Alterar a validade do cadastro? (s/n): ")) {
-                membro.setValidadeCadastro(entrada.lerData("Nova validade (dd/mm/aaaa): "));
+                ((VinculoComunidade) vinculo).setValidadeCadastro(entrada.lerData("Nova validade (dd/mm/aaaa): "));
             }
+        }
+        if (biblioteca.buscarUsuarioDaPessoa(leitor) == null
+                && entrada.lerSimNao("Essa pessoa não tem acesso ao sistema. Criar agora? (s/n): ")) {
+            String login = lerLoginLivre();
+            String senha = entrada.lerTexto("Senha: ");
+            biblioteca.adicionarUsuario(new Usuario(leitor, login, senha, Perfil.LEITOR));
         }
         salvar();
         System.out.println("Cadastro atualizado: " + leitor);
