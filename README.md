@@ -131,6 +131,7 @@ Situação: alguém copia o arquivo `dados/biblioteca.dat` do computador da bibl
 
 ## Diagrama de classes
 
+```mermaid
 classDiagram
     direction TB
 
@@ -823,5 +824,5 @@ classDiagram
 
     Main ..> MenuPrincipal
     Tela ..> Usuario
-
+```
 Os enums (`Perfil`, `EstadoExemplar`, `StatusEmprestimo`, `StatusReserva`, `StatusMulta`, `TipoTrabalho`) aparecem como tipo dos atributos.
