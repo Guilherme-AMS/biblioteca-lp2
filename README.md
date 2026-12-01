@@ -50,7 +50,8 @@ Cada passo abre uma tela nova no terminal: boas-vindas, login, menu do perfil e 
 
 - `enums`: perfis, estados do exemplar e status de empréstimo, reserva e multa.
 - `excecao`: `BibliotecaException` e as exceções específicas de cada regra.
-- `modelo`: usuários, acervo, empréstimos, reservas e multas.
+- `modelo`: pessoas, leitores, usuários de acesso, vínculos, acervo, empréstimos, reservas e multas.
+- `vinculos`: especializações de `Vinculo` (`VinculoAluno`, `VinculoProfessor`, `VinculoComunidade` e `VinculoBibliotecario`).
 - `servico`: regras de empréstimo, reserva e login, além da data do sistema.
 - `dados`: a classe `Biblioteca`, a gravação em arquivo e os dados iniciais.
 - `menu`: as telas do terminal de cada perfil.
@@ -78,18 +79,18 @@ Além do CRUD:
 
 ## Polimorfismo
 
-- **Leitor** (`Aluno`, `Professor`, `MembroComunidade`): cada tipo define seu limite de empréstimos, o prazo, o máximo de renovações e se pode emprestar naquele momento. O aluno depende do vínculo, o membro depende da validade do cadastro e só o professor leva trabalho acadêmico. O `EmprestimoServico` trata todos como `Leitor`, sem saber qual é o tipo.
+- **Vínculo** (`VinculoAluno`, `VinculoProfessor`, `VinculoComunidade`, `VinculoBibliotecario`): `Pessoa` é separada de `Usuario` (acesso ao sistema) e compõe um `Vinculo`, que define o papel na biblioteca: limite de empréstimos, prazo, máximo de renovações e se pode emprestar naquele momento. O aluno depende do vínculo ativo (`VinculoAluno`), o membro depende da validade do cadastro (`VinculoComunidade`), só o professor leva trabalho acadêmico (`VinculoProfessor`) e o bibliotecário não empresta (`VinculoBibliotecario`). `Leitor` estende `Pessoa` e delega as regras para `getVinculo()`, de modo que o `EmprestimoServico` trata todos como `Leitor` sem saber qual é o vínculo concreto.
 - **Material** (`Livro`, `Periodico`, `TrabalhoAcademico`): cada tipo tem seu prazo máximo e sua multa diária. Além disso, `Periodico` não pode ser renovado e `TrabalhoAcademico` só pode ser emprestado para quem pode levá-lo.
-- **Usuário e menus**: `getPerfil()` muda em cada tipo de usuário, e o `MenuPrincipal` abre o menu certo a partir disso. `MenuAdministrador` sobrescreve as opções do `MenuBibliotecario`.
+- **Menus**: `MenuPrincipal` abre o menu certo a partir do `Perfil` do `Usuario` (`MenuLeitor`, `MenuBibliotecario` ou `MenuAdministrador`), e `MenuAdministrador` estende `MenuBibliotecario` adicionando opções exclusivas.
 
 ## Regras de negócio implementadas
 
-1. Cada tipo de leitor tem um limite de empréstimos simultâneos: aluno 3, professor 5, comunidade 2 (`Leitor`, `EmprestimoServico`).
+1. Cada vínculo de leitor tem um limite de empréstimos simultâneos: aluno 3, professor 5, comunidade 2 (`Vinculo`, `Leitor`, `EmprestimoServico`).
 2. O prazo de devolução é o menor entre o prazo do leitor e o prazo máximo do material.
 3. Quem tem multa pendente ou empréstimo atrasado fica bloqueado: não empresta, não renova e não reserva (`Biblioteca.leitorEstaBloqueado`).
-4. Aluno sem vínculo ativo não pode emprestar (`Aluno`).
-5. Membro da comunidade com cadastro vencido não pode emprestar. A comparação usa a data do sistema (`MembroComunidade`).
-6. Trabalho acadêmico só é emprestado para professores (`TrabalhoAcademico`).
+4. Aluno sem vínculo ativo não pode emprestar (`VinculoAluno`).
+5. Membro da comunidade com cadastro vencido não pode emprestar. A comparação usa a data do sistema (`VinculoComunidade`).
+6. Trabalho acadêmico só é emprestado para professores (`TrabalhoAcademico`, `VinculoProfessor`).
 7. O leitor não pode estar com dois exemplares do mesmo material.
 8. O exemplar só muda de estado pelas transições permitidas. Por exemplo, um exemplar em manutenção não pode ser emprestado (`EstadoExemplar`, `Exemplar`).
 9. Um exemplar reservado só pode ser emprestado para o leitor da reserva.
@@ -738,7 +739,7 @@ classDiagram
     Biblioteca "1" o-- "*" Multa
 
     Pessoa "1" *-- "1" Vinculo
-    Usuario "1" *-- "1" Pessoa
+    Usuario "0..1" --> "1" Pessoa : pessoa
     Usuario ..> Leitor
 
     Material "*" o-- "*" Autor : autores
@@ -782,11 +783,11 @@ classDiagram
     %% Menus e interface
     %% =========================
 
-    Menu *-- Biblioteca
-    Menu *-- EmprestimoServico
-    Menu *-- ReservaServico
-    Menu *-- AutenticacaoServico
-    Menu *-- Entrada
+    Menu --> "1" Biblioteca
+    Menu --> "1" EmprestimoServico
+    Menu --> "1" ReservaServico
+    Menu --> "1" AutenticacaoServico
+    Menu --> "1" Entrada
 
     Menu ..> Leitor
     Menu ..> Material
@@ -815,11 +816,11 @@ classDiagram
     MenuLeitor ..> AutenticacaoServico
     MenuLeitor ..> Entrada
 
-    MenuPrincipal *-- Biblioteca
-    MenuPrincipal *-- EmprestimoServico
-    MenuPrincipal *-- ReservaServico
-    MenuPrincipal *-- AutenticacaoServico
-    MenuPrincipal *-- Entrada
+    MenuPrincipal --> "1" Biblioteca
+    MenuPrincipal --> "1" EmprestimoServico
+    MenuPrincipal --> "1" ReservaServico
+    MenuPrincipal --> "1" AutenticacaoServico
+    MenuPrincipal --> "1" Entrada
     MenuPrincipal ..> Usuario
 
     Main ..> MenuPrincipal
