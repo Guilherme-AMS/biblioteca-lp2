@@ -131,231 +131,697 @@ Situação: alguém copia o arquivo `dados/biblioteca.dat` do computador da bibl
 
 ## Diagrama de classes
 
-```mermaid
 classDiagram
     direction TB
 
-    class Usuario {
-        <<abstract>>
+    class ArquivoBiblioteca {
+        -String PASTA$
+        -String CAMINHO$
+        +salvar(Biblioteca)$ void
+        +carregar()$ Biblioteca
+        -criarNova()$ Biblioteca
+        -fechar(Closeable)$ void
+    }
+
+    class Biblioteca {
+        -ArrayList~Pessoa~ pessoas
+        -ArrayList~Usuario~ usuarios
+        -ArrayList~Autor~ autores
+        -ArrayList~Material~ materiais
+        -ArrayList~Exemplar~ exemplares
+        -ArrayList~Emprestimo~ emprestimos
+        -ArrayList~Reserva~ reservas
+        -ArrayList~Multa~ multas
+        -int proximoId
+        +gerarId() int
+        +adicionarPessoa(Pessoa) void
+        +buscarPessoaPorId(int) Pessoa
+        +buscarPessoaPorCpf(String) Pessoa
+        +buscarLeitorPorId(int) Leitor
+        +listarLeitores() ArrayList~Leitor~
+        +removerLeitor(Leitor) void
+        +adicionarUsuario(Usuario) void
+        +buscarUsuarioPorLogin(String) Usuario
+        +buscarUsuarioDaPessoa(Pessoa) Usuario
+        +adicionarAutor(Autor) void
+        +adicionarMaterial(Material) void
+        +buscarMaterialPorId(int) Material
+        +buscarPorTitulo(String) ArrayList~Material~
+        +removerMaterial(Material) void
+        +adicionarExemplar(Exemplar) void
+        +buscarExemplarPorTombo(String) Exemplar
+        +exemplaresDe(Material) ArrayList~Exemplar~
+        +removerExemplar(Exemplar) void
+        -estaEmUso(Exemplar) boolean
+        +adicionarEmprestimo(Emprestimo) void
+        +buscarEmprestimoPorId(int) Emprestimo
+        +buscarEmprestimoAtivo(Exemplar) Emprestimo
+        +emprestimosDe(Leitor) ArrayList~Emprestimo~
+        +emprestimosAtivosDe(Leitor) ArrayList~Emprestimo~
+        +leitorEstaComMaterial(Leitor, Material) boolean
+        +leitorEstaBloqueado(Leitor) boolean
+        +adicionarReserva(Reserva) void
+        +buscarReservaPorId(int) Reserva
+        +reservasDe(Leitor) ArrayList~Reserva~
+        +primeiraReservaNaFila(Material) Reserva
+        +adicionarMulta(Multa) void
+        +buscarMultaPorId(int) Multa
+        +multasDe(Leitor) ArrayList~Multa~
+        +getPessoas() ArrayList~Pessoa~
+        +getUsuarios() ArrayList~Usuario~
+        +getAutores() ArrayList~Autor~
+        +getMateriais() ArrayList~Material~
+        +getExemplares() ArrayList~Exemplar~
+        +getEmprestimos() ArrayList~Emprestimo~
+        +getReservas() ArrayList~Reserva~
+        +getMultas() ArrayList~Multa~
+    }
+
+    class DadosIniciais {
+        +criar()$ Biblioteca
+    }
+
+    class Main {
+        +main(String[])$ void
+    }
+
+    class Entrada {
+        -DateTimeFormatter FORMATO_DATA$
+        -Scanner scanner
+        +Entrada(Scanner)
+        +lerTexto(String) String
+        +lerTextoOpcional(String) String
+        +lerInteiro(String) int
+        +lerDecimal(String) BigDecimal
+        +lerData(String) LocalDate
+        +pausar() void
+        +lerSimNao(String) boolean
+    }
+
+    class Tela {
+        -int LARGURA$
+        -String NOME_SISTEMA$
+        +limpar()$ void
+        +abrir(String)$ void
+        +abrir(Usuario, String)$ void
+        -mostrarTitulo(String)$ void
+        -linha(char)$ void
+        -centralizar(String)$ void
+    }
+
+    %% =========================
+    %% Pessoas e usuários
+    %% =========================
+
+    class Pessoa {
         -int id
         -String nome
+        -String cpf
+        -String endereco
+        -String siape
+        -Vinculo vinculo
+        +Pessoa(int, String, String, String, String, Vinculo)
+        +getId() int
+        +getNome() String
+        +setNome(String) void
+        +getCpf() String
+        +getCpfFormatado() String
+        +getEndereco() String
+        +setEndereco(String) void
+        +getSiape() String
+        +getVinculo() Vinculo
+        +setVinculo(Vinculo) void
+        +toString() String
+    }
+
+    class Leitor {
+        +Leitor(int, String, String, String, String, Vinculo)
+        +getLimiteEmprestimos() int
+        +getPrazoDias() int
+        +getMaxRenovacoes() int
+        +podeEmprestar() boolean
+        +podeLevarTrabalhoAcademico() boolean
+    }
+
+    class Usuario {
+        -Pessoa pessoa
         -String login
         -String senha
+        -Perfil perfil
+        +Usuario(Pessoa, String, String, Perfil)
         +confereSenha(String) boolean
-        +getPerfil()* Perfil
+        +getPessoa() Pessoa
+        +getLeitor() Leitor
+        +getNome() String
+        +getLogin() String
+        +setSenha(String) void
+        +getPerfil() Perfil
+        +setPerfil(Perfil) void
+        +toString() String
     }
-    class Leitor {
+
+    class Vinculo {
         <<abstract>>
         +getLimiteEmprestimos()* int
         +getPrazoDias()* int
         +getMaxRenovacoes()* int
-        +podeEmprestar() boolean
-        +podeLevarTrabalhoAcademico() boolean
+        +podeEmprestar()* boolean
+        +podeLevarTrabalhoAcademico()* boolean
     }
-    class Aluno {
+
+    class VinculoAluno {
         -String matricula
         -String curso
-        -boolean vinculoAtivo
+        -boolean ativo
+        +VinculoAluno(String, String)
+        +VinculoAluno(String, String, boolean)
+        +getLimiteEmprestimos() int
+        +getPrazoDias() int
+        +getMaxRenovacoes() int
+        +podeEmprestar() boolean
+        +getMatricula() String
+        +getCurso() String
+        +setCurso(String) void
+        +isAtivo() boolean
+        +setAtivo(boolean) void
+        +toString() String
     }
-    class Professor {
-        -String siape
+
+    class VinculoProfessor {
         -String departamento
+        +VinculoProfessor(String)
+        +getLimiteEmprestimos() int
+        +getPrazoDias() int
+        +getMaxRenovacoes() int
+        +podeLevarTrabalhoAcademico() boolean
+        +getDepartamento() String
+        +setDepartamento(String) void
+        +toString() String
     }
-    class MembroComunidade {
-        -String endereco
+
+    class VinculoComunidade {
         -LocalDate validadeCadastro
+        +VinculoComunidade(LocalDate)
+        +getLimiteEmprestimos() int
+        +getPrazoDias() int
+        +getMaxRenovacoes() int
+        +podeEmprestar() boolean
+        +getValidadeCadastro() LocalDate
+        +setValidadeCadastro(LocalDate) void
+        +toString() String
     }
-    class Bibliotecario {
-        -String matriculaFuncional
+
+    class VinculoBibliotecario {
         -String turno
+        +VinculoBibliotecario(String)
+        +getLimiteEmprestimos() int
+        +getPrazoDias() int
+        +getMaxRenovacoes() int
+        +podeEmprestar() boolean
+        +getTurno() String
+        +setTurno(String) void
+        +toString() String
     }
-    class Administrador {
-        +perdoarMulta(Multa, String)
-    }
+
+    %% =========================
+    %% Acervo
+    %% =========================
 
     class Autor {
         -String nome
         -String nacionalidade
+        +Autor(String, String)
+        +getNome() String
+        +getNacionalidade() String
+        +toString() String
     }
+
     class Material {
         <<abstract>>
         -int id
         -String titulo
         -int ano
+        -ArrayList~Autor~ autores
+        +Material(int, String, int)
         +getPrazoMaximo()* int
         +getMultaDiaria()* BigDecimal
         +podeRenovar() boolean
         +permiteEmprestimo(Leitor) boolean
+        +adicionarAutor(Autor) void
+        +getId() int
+        +getTitulo() String
+        +setTitulo(String) void
+        +getAno() int
+        +setAno(int) void
+        +getAutores() ArrayList~Autor~
+        -nomesDosAutores() String
+        +toString() String
     }
+
     class Livro {
         -String isbn
         -String editora
         -int edicao
+        +Livro(int, String, int, String, String, int)
+        +getPrazoMaximo() int
+        +getMultaDiaria() BigDecimal
+        +getIsbn() String
+        +getEditora() String
+        +setEditora(String) void
+        +getEdicao() int
+        +setEdicao(int) void
+        +toString() String
     }
+
     class Periodico {
         -String issn
         -int volume
         -int numero
+        +Periodico(int, String, int, String, int, int)
+        +getPrazoMaximo() int
+        +getMultaDiaria() BigDecimal
+        +podeRenovar() boolean
+        +getIssn() String
+        +getVolume() int
+        +setVolume(int) void
+        +getNumero() int
+        +setNumero(int) void
+        +toString() String
     }
+
     class TrabalhoAcademico {
         -TipoTrabalho tipo
         -String orientador
+        +TrabalhoAcademico(int, String, int, TipoTrabalho, String)
+        +getPrazoMaximo() int
+        +getMultaDiaria() BigDecimal
+        +permiteEmprestimo(Leitor) boolean
+        +getTipo() TipoTrabalho
+        +getOrientador() String
+        +setOrientador(String) void
+        +toString() String
     }
+
     class Exemplar {
         -String codigoTombo
+        -Material material
         -EstadoExemplar estado
         -BigDecimal valorReposicao
-        +emprestar(Leitor)
-        +devolver()
-        +devolverParaReserva(Leitor)
-        +enviarParaManutencao()
-        +retornarDaManutencao()
+        -Leitor leitorDaReserva
+        +Exemplar(String, Material, BigDecimal)
+        -mudarEstado(EstadoExemplar) void
+        +emprestar(Leitor) void
+        +devolver() void
+        +devolverParaReserva(Leitor) void
+        +liberarReserva() void
+        +repassarReserva(Leitor) void
+        +enviarParaManutencao() void
+        +retornarDaManutencao() void
+        +getCodigoTombo() String
+        +getMaterial() Material
+        +getEstado() EstadoExemplar
+        +getValorReposicao() BigDecimal
+        +setValorReposicao(BigDecimal) void
+        +getLeitorDaReserva() Leitor
+        +toString() String
     }
+
+    %% =========================
+    %% Empréstimos, reservas e multas
+    %% =========================
+
     class Emprestimo {
         -int id
+        -Leitor leitor
+        -Exemplar exemplar
         -LocalDate dataEmprestimo
         -LocalDate dataPrevista
         -LocalDate dataDevolucao
         -int renovacoes
         -StatusEmprestimo status
+        +Emprestimo(int, Leitor, Exemplar, LocalDate, LocalDate)
         +estaAtrasado() boolean
         +diasDeAtraso() int
-        +renovar(int)
-        +registrarDevolucao()
+        +renovar(int) void
+        +registrarDevolucao() void
+        +estaAtivo() boolean
+        +getId() int
+        +getLeitor() Leitor
+        +getExemplar() Exemplar
+        +getDataEmprestimo() LocalDate
+        +getDataPrevista() LocalDate
+        +getDataDevolucao() LocalDate
+        +getRenovacoes() int
+        +getStatus() StatusEmprestimo
+        +toString() String
     }
+
     class Reserva {
         -int id
+        -int DIAS_PARA_RETIRAR$
+        -Leitor leitor
+        -Material material
         -LocalDate dataReserva
         -LocalDate prazoRetirada
         -StatusReserva status
-        +disponibilizar()
-        +atender()
-        +cancelar()
+        +Reserva(int, Leitor, Material)
+        +disponibilizar() void
+        +atender() void
+        +cancelar() void
+        +getId() int
+        +getLeitor() Leitor
+        +getMaterial() Material
+        +getDataReserva() LocalDate
+        +getPrazoRetirada() LocalDate
+        +getStatus() StatusReserva
+        +toString() String
     }
+
     class Multa {
         -int id
+        -Emprestimo emprestimo
         -BigDecimal valor
         -StatusMulta status
         -String motivoPerdao
-        +pagar()
-        +perdoar(String)
+        +Multa(int, Emprestimo, BigDecimal)
+        -verificarPendente() void
+        +pagar() void
+        +perdoar(String) void
+        +estaPendente() boolean
+        +getId() int
+        +getEmprestimo() Emprestimo
+        +getValor() BigDecimal
+        +getStatus() StatusMulta
+        +getMotivoPerdao() String
+        +toString() String
     }
 
-    class Biblioteca {
-        -int proximoId
-        +gerarId() int
-        +leitorEstaBloqueado(Leitor) boolean
+    %% =========================
+    %% Serviços
+    %% =========================
+
+    class AutenticacaoServico {
+        -Biblioteca biblioteca
+        -Usuario usuarioLogado
+        +AutenticacaoServico(Biblioteca)
+        +entrar(String, String) Usuario
+        +sair() void
+        +getUsuarioLogado() Usuario
+        +verificarPerfil(Perfil) void
     }
-    class ArquivoBiblioteca {
-        +salvar(Biblioteca)$
-        +carregar()$ Biblioteca
-    }
-    class DadosIniciais {
-        +criar()$ Biblioteca
-    }
+
     class DataSistema {
+        -DateTimeFormatter FORMATO$
         -LocalDate hoje$
         +getHoje()$ LocalDate
-        +avancarDias(int)$
+        +avancarDias(int)$ void
+        +formatar(LocalDate)$ String
     }
+
     class EmprestimoServico {
+        -Biblioteca biblioteca
+        +EmprestimoServico(Biblioteca)
         +emprestar(Leitor, Exemplar) Emprestimo
+        -atenderReservaDoLeitor(Leitor, Material) void
         +devolver(Exemplar) Multa
-        +renovar(Emprestimo)
-        +pagarMulta(Multa)
+        +renovar(Emprestimo) void
+        +pagarMulta(Multa) void
+        +perdoarMulta(Multa, String) void
     }
+
     class ReservaServico {
+        -Biblioteca biblioteca
+        +ReservaServico(Biblioteca)
         +reservar(Leitor, Material) Reserva
-        +cancelar(Reserva)
+        -temExemplarDisponivel(Material) boolean
+        -temReservaAtiva(Leitor, Material) boolean
+        +cancelar(Reserva) void
+        -exemplarSeparadoPara(Reserva) Exemplar
     }
-    class AutenticacaoServico {
-        +entrar(String, String) Usuario
-        +sair()
-        +verificarPerfil(Perfil...)
-    }
+
+    %% =========================
+    %% Menus
+    %% =========================
 
     class Menu {
         <<abstract>>
-        +exibir()
-        #mostrarOpcoes()*
-        #executar(int)* boolean
+        #Biblioteca biblioteca
+        #EmprestimoServico emprestimoServico
+        #ReservaServico reservaServico
+        #AutenticacaoServico autenticacao
+        #Entrada entrada
+        +Menu(Biblioteca, EmprestimoServico, ReservaServico, AutenticacaoServico, Entrada)
+        +exibir() void
+        #getOpcoes() String[]
+        #executar(int) boolean
+        #abrirTela(String) void
+        #escolherOpcao(String, String[], String) int
+        #salvar() void
+        #buscarPorTitulo() void
+        #lerLeitor() Leitor
+        #lerMaterial() Material
+        #lerExemplar() Exemplar
+        #lerEmprestimo() Emprestimo
+        #lerReserva() Reserva
+        #lerMulta() Multa
     }
-    class MenuBibliotecario
-    class MenuAdministrador
-    class MenuLeitor
+
+    class MenuBibliotecario {
+        -String OPCOES_ACERVO$
+        -String OPCOES_LEITORES$
+        +MenuBibliotecario(Biblioteca, EmprestimoServico, ReservaServico, AutenticacaoServico, Entrada)
+        #getOpcoes() String[]
+        #executar(int) boolean
+        -escolherNoSubmenu(String, String[]) int
+        -menuAcervo() void
+        -cadastrarMaterial() void
+        -lerTipoTrabalho() TipoTrabalho
+        -obterAutor(int) Autor
+        -listarMateriais() void
+        -alterarMaterial() void
+        -removerMaterial() void
+        -cadastrarExemplar() void
+        -listarExemplares() void
+        -alterarExemplar() void
+        -removerExemplar() void
+        -menuLeitores() void
+        -cadastrarLeitor() void
+        -lerLoginLivre() String
+        -listarLeitores() void
+        -alterarLeitor() void
+        -removerLeitor() void
+        -emprestar() void
+        -devolver() void
+        -renovar() void
+        -reservar() void
+        -cancelarReserva() void
+        -pagarMulta() void
+    }
+
+    class MenuAdministrador {
+        +MenuAdministrador(Biblioteca, EmprestimoServico, ReservaServico, AutenticacaoServico, Entrada)
+        #getOpcoes() String[]
+        #executar(int) boolean
+        -perdoarMulta() void
+        -avancarData() void
+    }
+
+    class MenuLeitor {
+        +MenuLeitor(Biblioteca, EmprestimoServico, ReservaServico, AutenticacaoServico, Entrada)
+        -leitor() Leitor
+        #getOpcoes() String[]
+        #executar(int) boolean
+        -meusEmprestimos() void
+        -renovar() void
+        -reservar() void
+        -cancelarReserva() void
+        -minhasMultas() void
+    }
+
     class MenuPrincipal {
-        +iniciar()
-    }
-    class Entrada {
-        +lerTexto(String) String
-        +lerInteiro(String) int
+        -Biblioteca biblioteca
+        -EmprestimoServico emprestimoServico
+        -ReservaServico reservaServico
+        -AutenticacaoServico autenticacao
+        -Entrada entrada
+        +MenuPrincipal(Biblioteca, EmprestimoServico, ReservaServico, AutenticacaoServico)
+        +iniciar() void
+        -entrar() void
+        -abrirMenuDoPerfil(Usuario) void
     }
 
-    class BibliotecaException
-    class LeitorBloqueadoException
-    class LimiteEmprestimosException
-    class ExemplarIndisponivelException
-    class RenovacaoNaoPermitidaException
-    class ReservaInvalidaException
-    class TransicaoEstadoInvalidaException
-    class LoginInvalidoException
-    class AcessoNegadoException
-    class DadoInvalidoException
+    %% =========================
+    %% Exceções
+    %% =========================
 
-    Usuario <|-- Leitor
-    Usuario <|-- Bibliotecario
-    Bibliotecario <|-- Administrador
-    Leitor <|-- Aluno
-    Leitor <|-- Professor
-    Leitor <|-- MembroComunidade
+    class BibliotecaException {
+        +BibliotecaException(String)
+    }
+
+    class AcessoNegadoException {
+        +AcessoNegadoException(String)
+    }
+
+    class DadoInvalidoException {
+        +DadoInvalidoException(String)
+    }
+
+    class ExemplarIndisponivelException {
+        +ExemplarIndisponivelException(String)
+    }
+
+    class LeitorBloqueadoException {
+        +LeitorBloqueadoException(String)
+    }
+
+    class LimiteEmprestimosException {
+        +LimiteEmprestimosException(String)
+    }
+
+    class LoginInvalidoException {
+        +LoginInvalidoException(String)
+    }
+
+    class RenovacaoNaoPermitidaException {
+        +RenovacaoNaoPermitidaException(String)
+    }
+
+    class ReservaInvalidaException {
+        +ReservaInvalidaException(String)
+    }
+
+    class TransicaoEstadoInvalidaException {
+        +TransicaoEstadoInvalidaException(String)
+    }
+
+    %% =========================
+    %% Herança
+    %% =========================
+
+    Pessoa <|-- Leitor
+
+    Vinculo <|-- VinculoAluno
+    Vinculo <|-- VinculoProfessor
+    Vinculo <|-- VinculoComunidade
+    Vinculo <|-- VinculoBibliotecario
 
     Material <|-- Livro
     Material <|-- Periodico
     Material <|-- TrabalhoAcademico
-    Material "*" o-- "1..*" Autor : autores
+
+    Menu <|-- MenuBibliotecario
+    Menu <|-- MenuLeitor
+    MenuBibliotecario <|-- MenuAdministrador
+
+    BibliotecaException <|-- AcessoNegadoException
+    BibliotecaException <|-- DadoInvalidoException
+    BibliotecaException <|-- ExemplarIndisponivelException
+    BibliotecaException <|-- LeitorBloqueadoException
+    BibliotecaException <|-- LimiteEmprestimosException
+    BibliotecaException <|-- LoginInvalidoException
+    BibliotecaException <|-- RenovacaoNaoPermitidaException
+    BibliotecaException <|-- ReservaInvalidaException
+    BibliotecaException <|-- TransicaoEstadoInvalidaException
+
+    %% =========================
+    %% Relacionamentos
+    %% =========================
+
+    Biblioteca "1" o-- "*" Pessoa
+    Biblioteca "1" o-- "*" Usuario
+    Biblioteca "1" o-- "*" Autor
+    Biblioteca "1" o-- "*" Material
+    Biblioteca "1" o-- "*" Exemplar
+    Biblioteca "1" o-- "*" Emprestimo
+    Biblioteca "1" o-- "*" Reserva
+    Biblioteca "1" o-- "*" Multa
+
+    Pessoa "1" *-- "1" Vinculo
+    Usuario "1" *-- "1" Pessoa
+    Usuario ..> Leitor
+
+    Material "*" o-- "*" Autor : autores
     Exemplar "*" --> "1" Material : material
     Exemplar "*" --> "0..1" Leitor : leitorDaReserva
 
     Emprestimo "*" --> "1" Leitor : leitor
     Emprestimo "*" --> "1" Exemplar : exemplar
+
     Reserva "*" --> "1" Leitor : leitor
     Reserva "*" --> "1" Material : material
+
     Multa "0..1" --> "1" Emprestimo : emprestimo
 
-    Biblioteca "1" *-- "*" Usuario
-    Biblioteca "1" *-- "*" Autor
-    Biblioteca "1" *-- "*" Material
-    Biblioteca "1" *-- "*" Exemplar
-    Biblioteca "1" *-- "*" Emprestimo
-    Biblioteca "1" *-- "*" Reserva
-    Biblioteca "1" *-- "*" Multa
+    %% =========================
+    %% Serviços e persistência
+    %% =========================
 
     ArquivoBiblioteca ..> Biblioteca
     ArquivoBiblioteca ..> DadosIniciais
-    EmprestimoServico --> "1" Biblioteca
-    ReservaServico --> "1" Biblioteca
+    DadosIniciais ..> Biblioteca
+
     AutenticacaoServico --> "1" Biblioteca
     AutenticacaoServico --> "0..1" Usuario : usuarioLogado
+
+    EmprestimoServico --> "1" Biblioteca
+    EmprestimoServico ..> Leitor
+    EmprestimoServico ..> Exemplar
+    EmprestimoServico ..> Emprestimo
+    EmprestimoServico ..> Material
+    EmprestimoServico ..> Multa
     EmprestimoServico ..> DataSistema
 
-    Menu <|-- MenuBibliotecario
-    Menu <|-- MenuLeitor
-    MenuBibliotecario <|-- MenuAdministrador
-    Menu --> "1" Entrada
-    Menu --> "1" EmprestimoServico
-    Menu --> "1" ReservaServico
-    Menu --> "1" AutenticacaoServico
-    MenuPrincipal ..> Menu
+    ReservaServico --> "1" Biblioteca
+    ReservaServico ..> Leitor
+    ReservaServico ..> Material
+    ReservaServico ..> Reserva
+    ReservaServico ..> Exemplar
 
-    BibliotecaException <|-- LeitorBloqueadoException
-    BibliotecaException <|-- LimiteEmprestimosException
-    BibliotecaException <|-- ExemplarIndisponivelException
-    BibliotecaException <|-- RenovacaoNaoPermitidaException
-    BibliotecaException <|-- ReservaInvalidaException
-    BibliotecaException <|-- TransicaoEstadoInvalidaException
-    BibliotecaException <|-- LoginInvalidoException
-    BibliotecaException <|-- AcessoNegadoException
-    BibliotecaException <|-- DadoInvalidoException
-```
+    %% =========================
+    %% Menus e interface
+    %% =========================
+
+    Menu *-- Biblioteca
+    Menu *-- EmprestimoServico
+    Menu *-- ReservaServico
+    Menu *-- AutenticacaoServico
+    Menu *-- Entrada
+
+    Menu ..> Leitor
+    Menu ..> Material
+    Menu ..> Exemplar
+    Menu ..> Emprestimo
+    Menu ..> Reserva
+    Menu ..> Multa
+
+    MenuBibliotecario ..> Autor
+    MenuBibliotecario ..> Biblioteca
+    MenuBibliotecario ..> EmprestimoServico
+    MenuBibliotecario ..> ReservaServico
+    MenuBibliotecario ..> AutenticacaoServico
+    MenuBibliotecario ..> Entrada
+
+    MenuAdministrador ..> Biblioteca
+    MenuAdministrador ..> EmprestimoServico
+    MenuAdministrador ..> ReservaServico
+    MenuAdministrador ..> AutenticacaoServico
+    MenuAdministrador ..> Entrada
+
+    MenuLeitor ..> Leitor
+    MenuLeitor ..> Biblioteca
+    MenuLeitor ..> EmprestimoServico
+    MenuLeitor ..> ReservaServico
+    MenuLeitor ..> AutenticacaoServico
+    MenuLeitor ..> Entrada
+
+    MenuPrincipal *-- Biblioteca
+    MenuPrincipal *-- EmprestimoServico
+    MenuPrincipal *-- ReservaServico
+    MenuPrincipal *-- AutenticacaoServico
+    MenuPrincipal *-- Entrada
+    MenuPrincipal ..> Usuario
+
+    Main ..> MenuPrincipal
+    Tela ..> Usuario
 
 Os enums (`Perfil`, `EstadoExemplar`, `StatusEmprestimo`, `StatusReserva`, `StatusMulta`, `TipoTrabalho`) aparecem como tipo dos atributos.
