@@ -42,9 +42,11 @@ Na primeira execução, o sistema cria `dados/biblioteca.dat` com os dados de ex
 |--------|-------|-------|--------|
 | Administrador | admin | admin123 | Ana Souza |
 | Bibliotecário | bib | bib123 | Carlos Lima |
-| Aluno | maria | 123 | Maria Oliveira, já com Dom Casmurro (T001) atrasado |
-| Professor | joao | 123 | João Pereira |
-| Membro da comunidade | pedro | 123 | Pedro Santos |
+| Aluno | maria | 123 | Maria Oliveira, com Dom Casmurro (T001) atrasado |
+| Aluno | carla | 123 | Carla Mendes, com multa pendente de R$ 4,00 |
+| Aluno | rafael | 123 | Rafael Costa, com matrícula trancada (sem vínculo ativo) |
+| Professor | joao | 123 | João Pereira, com empréstimo ativo (T010) e reserva na fila |
+| Membro da comunidade | pedro | 123 | Pedro Santos, com periódico ativo (T006) |
 
 Deixamos a Maria com um empréstimo vencido de propósito. Ela começa bloqueada e, ao devolver o T001, recebe uma multa. Para simular outros atrasos, o administrador pode avançar a data do sistema. Essa data volta ao dia real quando o programa é reiniciado.
 
