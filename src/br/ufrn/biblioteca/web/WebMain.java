@@ -36,7 +36,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
-// Interface Web local usando apenas o HttpServer nativo do JDK 17, sem alterar nenhuma regra ou tela do terminal.
+// Sobe um servidor HTTP local na porta 8080 para usar o sistema pelo navegador.
 public class WebMain {
 
     private static final int PORTA = 8080;

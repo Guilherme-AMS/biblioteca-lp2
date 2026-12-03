@@ -14,18 +14,11 @@ Repositório: https://github.com/Guilherme-AMS/biblioteca-lp2
 
 ## Como compilar e rodar
 
-Usamos o JDK 17 (sem dependências externas). Na pasta do projeto:
+Usamos o JDK 17. Na pasta do projeto:
 
-**Interface de terminal:**
 ```
 javac -d out $(find src -name "*.java")
 java -cp out br.ufrn.biblioteca.Main
-```
-
-**Interface Web local (`http://localhost:8080`):**
-```
-javac -d out $(find src -name "*.java")
-java -cp out br.ufrn.biblioteca.web.WebMain
 ```
 
 No Windows (PowerShell), compilamos assim:
@@ -33,11 +26,15 @@ No Windows (PowerShell), compilamos assim:
 ```
 javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
 java -cp out br.ufrn.biblioteca.Main
-# ou para a interface Web:
+```
+
+Também dá para abrir pelo navegador rodando a classe `WebMain` e acessando `http://localhost:8080`:
+
+```
 java -cp out br.ufrn.biblioteca.web.WebMain
 ```
 
-Ambas as interfaces compartilham os mesmos serviços (`EmprestimoServico`, `ReservaServico`, `AutenticacaoServico`, `DataSistema`) e o mesmo arquivo `dados/biblioteca.dat`. Na primeira execução, o sistema cria esse arquivo com os dados de exemplo. Para voltar ao começo, basta apagá-lo.
+Na primeira execução, o sistema cria `dados/biblioteca.dat` com os dados de exemplo. As duas interfaces usam esse mesmo arquivo. Para voltar ao começo, basta apagá-lo.
 
 ## Logins de teste
 
@@ -53,20 +50,20 @@ Deixamos a Maria com um empréstimo vencido de propósito. Ela começa bloqueada
 
 ## Telas
 
-O sistema conta com duas interfaces independentes sobre a mesma camada de serviços:
-- **Terminal (`menu`):** cada passo abre uma tela nova no terminal (boas-vindas, login, menu do perfil e telas de ação), desenhada pela classe `Tela`.
-- **Web (`web`):** interface gráfica local servida em `http://localhost:8080` pela classe `WebMain` (usando o `HttpServer` nativo do JDK 17) com `index.html`, permitindo login por perfil, busca no catálogo, empréstimo, devolução, renovação, reservas, multas, manutenção de exemplares e avanço de data.
+No terminal, cada passo abre uma tela nova: boas-vindas, login, menu do perfil e uma tela para cada opção escolhida. No topo, aparecem o nome do usuário, o perfil e a data do sistema. Depois de cada ação, o resultado fica na tela até a pessoa apertar Enter. Quem desenha as telas é a classe `Tela`, no pacote `menu`.
+
+Além do terminal, fizemos uma interface web local no pacote `web` (`WebMain` e `index.html`) usando o `HttpServer` do próprio Java. Ela chama os mesmos serviços do sistema e abre em `http://localhost:8080`.
 
 ## Organização
 
 - `enums`: perfis, estados do exemplar e status de empréstimo, reserva e multa.
 - `excecao`: `BibliotecaException` e as exceções específicas de cada regra.
-- `modelo`: pessoas, leitores, usuários de acesso, vínculos, acervo, empréstimos, reservas e multas.
-- `vinculos`: especializações de `Vinculo` (`VinculoAluno`, `VinculoProfessor`, `VinculoComunidade` e `VinculoBibliotecario`).
+- `modelo`: pessoas, leitores, usuários, vínculos, acervo, empréstimos, reservas e multas.
+- `vinculos`: os tipos de vínculo (`VinculoAluno`, `VinculoProfessor`, `VinculoComunidade` e `VinculoBibliotecario`).
 - `servico`: regras de empréstimo, reserva e login, além da data do sistema.
 - `dados`: a classe `Biblioteca`, a gravação em arquivo e os dados iniciais.
 - `menu`: as telas do terminal de cada perfil.
-- `web`: interface Web local (`WebMain` e `index.html`) sobre os mesmos serviços do sistema.
+- `web`: a interface web local (`WebMain` e `index.html`).
 
 ## Funcionalidades
 
@@ -91,7 +88,7 @@ Além do CRUD:
 
 ## Polimorfismo
 
-- **Vínculo** (`VinculoAluno`, `VinculoProfessor`, `VinculoComunidade`, `VinculoBibliotecario`): `Pessoa` é separada de `Usuario` (acesso ao sistema) e compõe um `Vinculo`, que define o papel na biblioteca: limite de empréstimos, prazo, máximo de renovações e se pode emprestar naquele momento. O aluno depende do vínculo ativo (`VinculoAluno`), o membro depende da validade do cadastro (`VinculoComunidade`), só o professor leva trabalho acadêmico (`VinculoProfessor`) e o bibliotecário não empresta (`VinculoBibliotecario`). `Leitor` estende `Pessoa` e delega as regras para `getVinculo()`, de modo que o `EmprestimoServico` trata todos como `Leitor` sem saber qual é o vínculo concreto.
+- **Vínculo** (`VinculoAluno`, `VinculoProfessor`, `VinculoComunidade`, `VinculoBibliotecario`): cada tipo de vínculo define o limite de empréstimos, o prazo, o máximo de renovações e se pode emprestar naquele momento. O aluno depende do vínculo ativo, o membro depende da validade do cadastro, só o professor leva trabalho acadêmico e o bibliotecário não empresta. `Leitor` herda de `Pessoa` e repassa essas chamadas para `getVinculo()`, então o `EmprestimoServico` trata todos como `Leitor` sem precisar saber qual é o vínculo.
 - **Material** (`Livro`, `Periodico`, `TrabalhoAcademico`): cada tipo tem seu prazo máximo e sua multa diária. Além disso, `Periodico` não pode ser renovado e `TrabalhoAcademico` só pode ser emprestado para quem pode levá-lo.
 - **Menus**: `MenuPrincipal` abre o menu certo a partir do `Perfil` do `Usuario` (`MenuLeitor`, `MenuBibliotecario` ou `MenuAdministrador`), e `MenuAdministrador` estende `MenuBibliotecario` adicionando opções exclusivas.
 

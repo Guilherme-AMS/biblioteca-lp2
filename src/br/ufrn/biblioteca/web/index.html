@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SIBI — Sistema de Gestão de Biblioteca</title>
+<title>Sistema de Gestão de Biblioteca</title>
 <style>
   :root {
     --bg: #f6f7f9;
@@ -581,11 +581,11 @@ function renderEmprestimos() {
   const isStaff = state.usuario.perfil !== 'LEITOR';
   if (isStaff) {
     document.getElementById('sel-emp-leitor').innerHTML = state.leitores.map(l =>
-      `<option value="${l.id}">${esc(l.nome)} (#${l.id})${l.bloqueado ? ' — Bloqueado' : ''}</option>`
+      `<option value="${l.id}">${esc(l.nome)} (#${l.id})${l.bloqueado ? ' - Bloqueado' : ''}</option>`
     ).join('');
     const exOpts = [];
     state.materiais.forEach(m => m.exemplares.forEach(e => {
-      exOpts.push(`<option value="${e.tombo}">${e.tombo} — ${esc(m.titulo)} (${e.estado})</option>`);
+      exOpts.push(`<option value="${e.tombo}">${e.tombo} - ${esc(m.titulo)} (${e.estado})</option>`);
     }));
     document.getElementById('sel-emp-tombo').innerHTML = exOpts.join('');
   }
@@ -604,7 +604,7 @@ function renderEmprestimos() {
       <td><strong>${e.tombo}</strong> · ${esc(e.titulo)}</td>
       <td>${e.dataPrevista}${e.dataDevolucao ? `<br><small style="color:var(--muted)">Devolvido em ${e.dataDevolucao}</small>` : ''}</td>
       <td>${st}</td>
-      <td class="actions">${acoes.join('') || '—'}</td>
+      <td class="actions">${acoes.join('') || '-'}</td>
     </tr>`;
   }).join('') || '<tr><td colspan="6" style="color:var(--muted)">Nenhum empréstimo registrado.</td></tr>';
 }
@@ -627,7 +627,7 @@ function renderReservas() {
     <td>${esc(r.titulo)}</td>
     <td>${r.dataReserva}${r.prazoRetirada ? `<br><small>Retirar até ${r.prazoRetirada}</small>` : ''}</td>
     <td><span class="badge ${r.ativa ? 'b-blue' : 'b-gray'}">${r.status.replace('_', ' ')}</span></td>
-    <td>${r.ativa ? `<button class="btn btn-outline btn-sm" onclick="cancelarReserva(${r.id})">Cancelar</button>` : '—'}</td>
+    <td>${r.ativa ? `<button class="btn btn-outline btn-sm" onclick="cancelarReserva(${r.id})">Cancelar</button>` : '-'}</td>
   </tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted)">Nenhuma reserva na fila.</td></tr>';
 }
 
@@ -646,7 +646,7 @@ function renderMultas() {
       <td>${esc(m.titulo)}${m.motivoPerdao ? `<br><small style="color:var(--muted)">Justificativa: ${esc(m.motivoPerdao)}</small>` : ''}</td>
       <td><strong>R$ ${m.valor}</strong></td>
       <td><span class="badge ${cls}">${txt}</span></td>
-      <td class="actions">${acoes.join('') || '—'}</td>
+      <td class="actions">${acoes.join('') || '-'}</td>
     </tr>`;
   }).join('') || '<tr><td colspan="6" style="color:var(--muted)">Nenhuma multa registrada.</td></tr>';
 }
