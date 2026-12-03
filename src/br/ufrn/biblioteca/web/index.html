@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIBI — Sistema de Gestão de Biblioteca</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --border: #e5e7eb;
+    --text: #111827;
+    --muted: #6b7280;
+    --accent: #1d4ed8;
+    --accent-hover: #1e40af;
+    --dark: #111827;
+    --dark-hover: #1f2937;
+    --green-bg: #dcfce7; --green-tx: #166534;
+    --red-bg: #fee2e2; --red-tx: #991b1b;
+    --amber-bg: #fef3c7; --amber-tx: #92400e;
+    --blue-bg: #dbeafe; --blue-tx: #1e40af;
+    --purple-bg: #ede9fe; --purple-tx: #5b21b6;
+    --gray-bg: #f3f4f6; --gray-tx: #4b5563;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .hidden { display: none !important; }
+
+  /* Login */
+  .login-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+  }
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 20px 45px rgba(17, 24, 39, 0.08);
+  }
+  .login-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--dark);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 0.04em;
+    margin-bottom: 18px;
+  }
+  .login-card h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .login-card p.sub { font-size: 14px; color: var(--muted); margin-bottom: 26px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #374151; }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn-primary { background: var(--dark); color: #fff; }
+  .btn-primary:hover { background: var(--dark-hover); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: var(--accent-hover); }
+  .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+  .btn-outline:hover { background: var(--gray-bg); }
+  .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 6px; }
+  .btn-full { width: 100%; }
+
+  /* Header */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--dark);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+  .brand-text strong { display: block; font-size: 15px; line-height: 1.2; }
+  .brand-text small { font-size: 12px; color: var(--muted); }
+  .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .user-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--gray-bg);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .date-pill {
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+  }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 26px 24px 64px; }
+
+  /* KPIs */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+  .kpi .value { font-size: 28px; font-weight: 700; margin-top: 6px; letter-spacing: -0.02em; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .tab {
+    padding: 11px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Cards & Tables */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 18px;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card h3 { font-size: 16px; font-weight: 700; }
+  .toolbar { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 16px; }
+  .toolbar .field { margin-bottom: 0; flex: 1; min-width: 200px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 12px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .b-green { background: var(--green-bg); color: var(--green-tx); }
+  .b-red { background: var(--red-bg); color: var(--red-tx); }
+  .b-amber { background: var(--amber-bg); color: var(--amber-tx); }
+  .b-blue { background: var(--blue-bg); color: var(--blue-tx); }
+  .b-purple { background: var(--purple-bg); color: var(--purple-tx); }
+  .b-gray { background: var(--gray-bg); color: var(--gray-tx); }
+
+  .ex-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .ex-chip {
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #fafafa;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .modal {
+    background: var(--surface);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 440px;
+    padding: 26px;
+    box-shadow: 0 20px 50px rgba(17, 24, 39, 0.2);
+  }
+  .modal h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .modal p.desc { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    max-width: 440px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 12px 32px rgba(17, 24, 39, 0.2);
+    z-index: 100;
+    display: none;
+  }
+  #toast.ok { background: #111827; color: #fff; }
+  #toast.err { background: #b91c1c; color: #fff; }
+
+  @media (max-width: 780px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    header { padding: 14px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="view-login" class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">SB</div>
+    <h1>Acesso ao Sistema</h1>
+    <p class="sub">Sistema Integrado de Gestão de Biblioteca</p>
+    <form id="form-login">
+      <div class="field">
+        <label for="in-login">Usuário</label>
+        <input id="in-login" type="text" placeholder="Digite seu usuário" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="in-senha">Senha</label>
+        <input id="in-senha" type="password" placeholder="Digite sua senha" autocomplete="current-password" required />
+      </div>
+      <button class="btn btn-primary btn-full" type="submit" style="margin-top: 6px;">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<div id="view-app" class="hidden">
+  <header>
+    <div class="brand">
+      <div class="brand-mark">SB</div>
+      <div class="brand-text">
+        <strong>Sistema de Biblioteca</strong>
+        <small>Gestão de Acervo e Circulação</small>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="user-chip">
+        <span id="hdr-user"></span>
+        <span id="hdr-bloqueio" class="badge b-red hidden">BLOQUEADO</span>
+      </div>
+      <span class="date-pill" id="hdr-data">--/--/----</span>
+      <button id="btn-avancar-data" class="btn btn-outline btn-sm hidden" onclick="abrirModalData()">Alterar data</button>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Sair</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="kpis">
+      <div class="kpi"><div class="label">Exemplares Disponíveis</div><div class="value" id="kpi-disp">0</div></div>
+      <div class="kpi"><div class="label">Empréstimos Ativos</div><div class="value" id="kpi-emp">0</div></div>
+      <div class="kpi"><div class="label">Reservas Ativas</div><div class="value" id="kpi-res">0</div></div>
+      <div class="kpi"><div class="label">Multas Pendentes</div><div class="value" id="kpi-mul">0</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="acervo" onclick="mudarAba('acervo')">Catálogo</button>
+      <button class="tab" data-tab="emprestimos" onclick="mudarAba('emprestimos')">Empréstimos</button>
+      <button class="tab" id="tab-btn-leitores" data-tab="leitores" onclick="mudarAba('leitores')">Leitores</button>
+      <button class="tab" data-tab="reservas" onclick="mudarAba('reservas')">Reservas</button>
+      <button class="tab" data-tab="multas" onclick="mudarAba('multas')">Multas</button>
+    </div>
+
+    <!-- CATALOGO -->
+    <section id="tab-acervo">
+      <div class="card">
+        <div class="toolbar">
+          <div class="field">
+            <label for="busca-titulo">Pesquisar no acervo</label>
+            <input id="busca-titulo" type="text" placeholder="Buscar por título da obra..." oninput="renderAcervo()" />
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Cód.</th><th>Obra / Exemplares</th><th>Categoria</th><th>Política</th><th>Disponibilidade</th><th>Ações</th></tr>
+          </thead>
+          <tbody id="tb-acervo"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- EMPRESTIMOS -->
+    <section id="tab-emprestimos" class="hidden">
+      <div class="card" id="card-novo-emprestimo">
+        <div class="card-head"><h3>Registrar Empréstimo</h3></div>
+        <div class="toolbar" style="margin-bottom: 0;">
+          <div class="field">
+            <label for="sel-emp-leitor">Leitor</label>
+            <select id="sel-emp-leitor"></select>
+          </div>
+          <div class="field">
+            <label for="sel-emp-tombo">Exemplar</label>
+            <select id="sel-emp-tombo"></select>
+          </div>
+          <button class="btn btn-accent" onclick="realizarEmprestimo()">Confirmar empréstimo</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Circulação de Exemplares</h3></div>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Leitor</th><th>Exemplar</th><th>Devolução prevista</th><th>Situação</th><th>Ações</th></tr>
+          </thead>
+          <tbody id="tb-emprestimos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- LEITORES -->
+    <section id="tab-leitores" class="hidden">
+      <div class="card">
+        <div class="card-head"><h3>Cadastro de Leitores</h3></div>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Leitor / CPF</th><th>Vínculo</th><th>Conta</th><th>Empréstimos</th><th>Situação</th></tr>
+          </thead>
+          <tbody id="tb-leitores"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- RESERVAS -->
+    <section id="tab-reservas" class="hidden">
+      <div class="card">
+        <div class="card-head"><h3>Fila de Reservas</h3></div>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Leitor</th><th>Obra</th><th>Solicitação</th><th>Situação</th><th>Ações</th></tr>
+          </thead>
+          <tbody id="tb-reservas"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MULTAS -->
+    <section id="tab-multas" class="hidden">
+      <div class="card">
+        <div class="card-head"><h3>Controle de Multas</h3></div>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Leitor</th><th>Obra</th><th>Valor</th><th>Situação</th><th>Ações</th></tr>
+          </thead>
+          <tbody id="tb-multas"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Modal genérico -->
+<div id="modal-backdrop" class="modal-backdrop hidden" onclick="if(event.target===this) fecharModal()">
+  <div class="modal">
+    <h3 id="modal-titulo"></h3>
+    <p id="modal-desc" class="desc"></p>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-primary" id="modal-confirm">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let state = null;
+let abaAtual = 'acervo';
+
+async function api(url, params) {
+  const opts = params ? {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(params).toString()
+  } : { method: 'GET' };
+  const res = await fetch(url, opts);
+  const data = await res.json();
+  if (!res.ok) {
+    toast(data.erro || 'Não foi possível concluir a operação.', true);
+    throw new Error(data.erro);
+  }
+  if (data.mensagem) toast(data.mensagem, false);
+  return data;
+}
+
+let toastTimer;
+function toast(msg, isErr) {
+  const el = document.getElementById('toast');
+  el.className = isErr ? 'err' : 'ok';
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.style.display = 'none', 4500);
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function abrirModal({ titulo, desc, bodyHtml, onConfirm }) {
+  document.getElementById('modal-titulo').textContent = titulo;
+  document.getElementById('modal-desc').textContent = desc || '';
+  document.getElementById('modal-body').innerHTML = bodyHtml;
+  const btn = document.getElementById('modal-confirm');
+  btn.onclick = async () => {
+    try {
+      await onConfirm();
+      fecharModal();
+    } catch (_) {}
+  };
+  document.getElementById('modal-backdrop').classList.remove('hidden');
+}
+
+function fecharModal() {
+  document.getElementById('modal-backdrop').classList.add('hidden');
+}
+
+async function carregar() {
+  state = await api('/api/estado');
+  if (!state.usuario) {
+    document.getElementById('view-login').classList.remove('hidden');
+    document.getElementById('view-app').classList.add('hidden');
+    document.getElementById('in-senha').value = '';
+    return;
+  }
+  document.getElementById('view-login').classList.add('hidden');
+  document.getElementById('view-app').classList.remove('hidden');
+
+  const u = state.usuario;
+  const isStaff = u.perfil !== 'LEITOR';
+  const isAdmin = u.perfil === 'ADMINISTRADOR';
+
+  document.getElementById('hdr-user').textContent = `${u.nome} (${u.perfilDescricao})`;
+  document.getElementById('hdr-data').textContent = state.dataSistema;
+  document.getElementById('hdr-bloqueio').classList.toggle('hidden', !u.bloqueado);
+  document.getElementById('btn-avancar-data').classList.toggle('hidden', !isAdmin);
+  document.getElementById('tab-btn-leitores').classList.toggle('hidden', !isStaff);
+  document.getElementById('card-novo-emprestimo').classList.toggle('hidden', !isStaff);
+
+  if (!isStaff && abaAtual === 'leitores') mudarAba('acervo');
+
+  let disp = 0;
+  state.materiais.forEach(m => disp += m.disponiveis);
+  document.getElementById('kpi-disp').textContent = disp;
+  document.getElementById('kpi-emp').textContent = state.emprestimos.filter(e => e.status === 'ATIVO').length;
+  document.getElementById('kpi-res').textContent = state.reservas.filter(r => r.ativa).length;
+  document.getElementById('kpi-mul').textContent = state.multas.filter(m => m.pendente).length;
+
+  renderAcervo();
+  renderEmprestimos();
+  renderLeitores();
+  renderReservas();
+  renderMultas();
+}
+
+function mudarAba(aba) {
+  abaAtual = aba;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === aba));
+  ['acervo','emprestimos','leitores','reservas','multas'].forEach(id => {
+    document.getElementById('tab-' + id).classList.toggle('hidden', id !== aba);
+  });
+}
+
+function badgeEstado(est) {
+  const labels = {
+    DISPONIVEL: ['b-green', 'Disponível'],
+    EMPRESTADO: ['b-amber', 'Emprestado'],
+    RESERVADO: ['b-blue', 'Reservado'],
+    EM_MANUTENCAO: ['b-gray', 'Manutenção'],
+    EXTRAVIADO: ['b-red', 'Extraviado']
+  };
+  const [cls, txt] = labels[est] || ['b-gray', est];
+  return `<span class="badge ${cls}">${txt}</span>`;
+}
+
+function renderAcervo() {
+  const termo = (document.getElementById('busca-titulo').value || '').toLowerCase();
+  const isStaff = state.usuario.perfil !== 'LEITOR';
+  const rows = state.materiais.filter(m => m.titulo.toLowerCase().includes(termo));
+  document.getElementById('tb-acervo').innerHTML = rows.map(m => {
+    const chips = m.exemplares.map(e => {
+      let btn = '';
+      if (isStaff && e.estado === 'DISPONIVEL') {
+        btn = `<button class="btn btn-outline btn-sm" onclick="manutencao('${e.tombo}','enviar')">Manutenção</button>`;
+      } else if (isStaff && e.estado === 'EM_MANUTENCAO') {
+        btn = `<button class="btn btn-outline btn-sm" onclick="manutencao('${e.tombo}','retornar')">Disponibilizar</button>`;
+      }
+      return `<span class="ex-chip"><strong>${e.tombo}</strong> ${badgeEstado(e.estado)} ${btn}</span>`;
+    }).join('');
+    return `<tr>
+      <td>#${m.id}</td>
+      <td><strong>${esc(m.titulo)}</strong> (${m.ano})<br><small style="color:var(--muted)">${esc(m.autores)}</small><div class="ex-list">${chips}</div></td>
+      <td><span class="badge b-gray">${esc(m.tipo)}</span></td>
+      <td><small>Até ${m.prazoMaximo} dias<br>Multa: R$ ${m.multaDiaria}/dia${m.podeRenovar ? '' : ' · Sem renovação'}</small></td>
+      <td><span class="badge ${m.disponiveis > 0 ? 'b-green' : 'b-amber'}">${m.disponiveis} de ${m.totalExemplares}</span></td>
+      <td><button class="btn btn-outline btn-sm" onclick="iniciarReserva(${m.id}, '${esc(m.titulo).replace(/'/g, "\\'")}')">Reservar</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="color:var(--muted)">Nenhuma obra encontrada para a busca informada.</td></tr>';
+}
+
+function renderEmprestimos() {
+  const isStaff = state.usuario.perfil !== 'LEITOR';
+  if (isStaff) {
+    document.getElementById('sel-emp-leitor').innerHTML = state.leitores.map(l =>
+      `<option value="${l.id}">${esc(l.nome)} (#${l.id})${l.bloqueado ? ' — Bloqueado' : ''}</option>`
+    ).join('');
+    const exOpts = [];
+    state.materiais.forEach(m => m.exemplares.forEach(e => {
+      exOpts.push(`<option value="${e.tombo}">${e.tombo} — ${esc(m.titulo)} (${e.estado})</option>`);
+    }));
+    document.getElementById('sel-emp-tombo').innerHTML = exOpts.join('');
+  }
+  document.getElementById('tb-emprestimos').innerHTML = state.emprestimos.map(e => {
+    const st = e.atrasado
+      ? `<span class="badge b-red">Atrasado (${e.diasAtraso}d)</span>`
+      : `<span class="badge ${e.status === 'ATIVO' ? 'b-blue' : 'b-green'}">${e.status === 'ATIVO' ? 'Ativo' : 'Devolvido'}</span>`;
+    const acoes = [];
+    if (e.status === 'ATIVO') {
+      acoes.push(`<button class="btn btn-outline btn-sm" onclick="renovar(${e.id})">Renovar</button>`);
+      if (isStaff) acoes.push(`<button class="btn btn-primary btn-sm" onclick="devolver('${e.tombo}')">Devolver</button>`);
+    }
+    return `<tr>
+      <td>#${e.id}</td>
+      <td>${esc(e.leitor)}</td>
+      <td><strong>${e.tombo}</strong> · ${esc(e.titulo)}</td>
+      <td>${e.dataPrevista}${e.dataDevolucao ? `<br><small style="color:var(--muted)">Devolvido em ${e.dataDevolucao}</small>` : ''}</td>
+      <td>${st}</td>
+      <td class="actions">${acoes.join('') || '—'}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="color:var(--muted)">Nenhum empréstimo registrado.</td></tr>';
+}
+
+function renderLeitores() {
+  document.getElementById('tb-leitores').innerHTML = state.leitores.map(l => `<tr>
+    <td>#${l.id}</td>
+    <td><strong>${esc(l.nome)}</strong><br><small style="color:var(--muted)">CPF ${esc(l.cpf)}</small></td>
+    <td><small>${esc(l.vinculo)}</small></td>
+    <td>${l.login ? `<span>${esc(l.login)}</span>` : '<span class="badge b-gray">Sem acesso</span>'}</td>
+    <td>${l.ativos} / ${l.limite}</td>
+    <td>${l.bloqueado ? '<span class="badge b-red">Bloqueado</span>' : '<span class="badge b-green">Regular</span>'}</td>
+  </tr>`).join('');
+}
+
+function renderReservas() {
+  document.getElementById('tb-reservas').innerHTML = state.reservas.map(r => `<tr>
+    <td>#${r.id}</td>
+    <td>${esc(r.leitor)}</td>
+    <td>${esc(r.titulo)}</td>
+    <td>${r.dataReserva}${r.prazoRetirada ? `<br><small>Retirar até ${r.prazoRetirada}</small>` : ''}</td>
+    <td><span class="badge ${r.ativa ? 'b-blue' : 'b-gray'}">${r.status.replace('_', ' ')}</span></td>
+    <td>${r.ativa ? `<button class="btn btn-outline btn-sm" onclick="cancelarReserva(${r.id})">Cancelar</button>` : '—'}</td>
+  </tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted)">Nenhuma reserva na fila.</td></tr>';
+}
+
+function renderMultas() {
+  const isStaff = state.usuario.perfil !== 'LEITOR';
+  const isAdmin = state.usuario.perfil === 'ADMINISTRADOR';
+  document.getElementById('tb-multas').innerHTML = state.multas.map(m => {
+    const map = { PENDENTE: ['b-red', 'Pendente'], PAGA: ['b-green', 'Paga'], PERDOADA: ['b-purple', 'Perdoada'] };
+    const [cls, txt] = map[m.status] || ['b-gray', m.status];
+    const acoes = [];
+    if (m.pendente && isStaff) acoes.push(`<button class="btn btn-primary btn-sm" onclick="pagarMulta(${m.id})">Registrar pagamento</button>`);
+    if (m.pendente && isAdmin) acoes.push(`<button class="btn btn-outline btn-sm" onclick="abrirModalPerdao(${m.id}, '${esc(m.leitor).replace(/'/g, "\\'")}', '${m.valor}')">Abonar multa</button>`);
+    return `<tr>
+      <td>#${m.id}</td>
+      <td>${esc(m.leitor)}</td>
+      <td>${esc(m.titulo)}${m.motivoPerdao ? `<br><small style="color:var(--muted)">Justificativa: ${esc(m.motivoPerdao)}</small>` : ''}</td>
+      <td><strong>R$ ${m.valor}</strong></td>
+      <td><span class="badge ${cls}">${txt}</span></td>
+      <td class="actions">${acoes.join('') || '—'}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="color:var(--muted)">Nenhuma multa registrada.</td></tr>';
+}
+
+document.getElementById('form-login').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    await api('/api/login', {
+      login: document.getElementById('in-login').value,
+      senha: document.getElementById('in-senha').value
+    });
+    await carregar();
+  } catch (_) {}
+});
+
+async function logout() {
+  await api('/api/logout', {});
+  await carregar();
+}
+
+async function realizarEmprestimo() {
+  try {
+    await api('/api/emprestar', {
+      leitorId: document.getElementById('sel-emp-leitor').value,
+      tombo: document.getElementById('sel-emp-tombo').value
+    });
+    await carregar();
+  } catch (_) {}
+}
+
+async function devolver(tombo) {
+  try {
+    await api('/api/devolver', { tombo });
+    await carregar();
+  } catch (_) {}
+}
+
+async function renovar(emprestimoId) {
+  try {
+    await api('/api/renovar', { emprestimoId });
+    await carregar();
+  } catch (_) {}
+}
+
+async function iniciarReserva(materialId, titulo) {
+  if (state.usuario.perfil === 'LEITOR') {
+    try {
+      await api('/api/reservar', { materialId });
+      await carregar();
+    } catch (_) {}
+    return;
+  }
+  const opts = state.leitores.map(l => `<option value="${l.id}">${esc(l.nome)} (#${l.id})</option>`).join('');
+  abrirModal({
+    titulo: 'Registrar Reserva',
+    desc: `Selecione o leitor para entrar na fila de "${titulo}".`,
+    bodyHtml: `<div class="field"><label>Leitor</label><select id="mod-res-leitor">${opts}</select></div>`,
+    onConfirm: async () => {
+      await api('/api/reservar', { materialId, leitorId: document.getElementById('mod-res-leitor').value });
+      await carregar();
+    }
+  });
+}
+
+async function cancelarReserva(reservaId) {
+  try {
+    await api('/api/cancelar-reserva', { reservaId });
+    await carregar();
+  } catch (_) {}
+}
+
+async function pagarMulta(multaId) {
+  try {
+    await api('/api/pagar-multa', { multaId });
+    await carregar();
+  } catch (_) {}
+}
+
+function abrirModalPerdao(multaId, leitor, valor) {
+  abrirModal({
+    titulo: 'Abonar Multa',
+    desc: `Informe a justificativa para abonar a multa de R$ ${valor} de ${leitor}.`,
+    bodyHtml: `<div class="field"><label>Justificativa</label><textarea id="mod-motivo" rows="3" placeholder="Ex: Apresentação de atestado médico"></textarea></div>`,
+    onConfirm: async () => {
+      await api('/api/perdoar-multa', { multaId, motivo: document.getElementById('mod-motivo').value });
+      await carregar();
+    }
+  });
+}
+
+function abrirModalData() {
+  abrirModal({
+    titulo: 'Avançar Data de Referência',
+    desc: `Data atual: ${state.dataSistema}. Informe quantos dias deseja avançar.`,
+    bodyHtml: `<div class="field"><label>Dias</label><input id="mod-dias" type="number" min="1" value="10" /></div>`,
+    onConfirm: async () => {
+      await api('/api/avancar-data', { dias: document.getElementById('mod-dias').value });
+      await carregar();
+    }
+  });
+}
+
+async function manutencao(tombo, acao) {
+  try {
+    await api('/api/manutencao', { tombo, acao });
+    await carregar();
+  } catch (_) {}
+}
+
+carregar();
+</script>
+</body>
+</html>

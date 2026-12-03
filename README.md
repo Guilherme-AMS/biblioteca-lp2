@@ -14,11 +14,18 @@ Repositório: https://github.com/Guilherme-AMS/biblioteca-lp2
 
 ## Como compilar e rodar
 
-Usamos o JDK 17. Na pasta do projeto:
+Usamos o JDK 17 (sem dependências externas). Na pasta do projeto:
 
+**Interface de terminal:**
 ```
 javac -d out $(find src -name "*.java")
 java -cp out br.ufrn.biblioteca.Main
+```
+
+**Interface Web local (`http://localhost:8080`):**
+```
+javac -d out $(find src -name "*.java")
+java -cp out br.ufrn.biblioteca.web.WebMain
 ```
 
 No Windows (PowerShell), compilamos assim:
@@ -26,9 +33,11 @@ No Windows (PowerShell), compilamos assim:
 ```
 javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
 java -cp out br.ufrn.biblioteca.Main
+# ou para a interface Web:
+java -cp out br.ufrn.biblioteca.web.WebMain
 ```
 
-Na primeira execução, o sistema cria `dados/biblioteca.dat` com os dados de exemplo. Para voltar ao começo, basta apagar esse arquivo.
+Ambas as interfaces compartilham os mesmos serviços (`EmprestimoServico`, `ReservaServico`, `AutenticacaoServico`, `DataSistema`) e o mesmo arquivo `dados/biblioteca.dat`. Na primeira execução, o sistema cria esse arquivo com os dados de exemplo. Para voltar ao começo, basta apagá-lo.
 
 ## Logins de teste
 
@@ -44,7 +53,9 @@ Deixamos a Maria com um empréstimo vencido de propósito. Ela começa bloqueada
 
 ## Telas
 
-Cada passo abre uma tela nova no terminal: boas-vindas, login, menu do perfil e uma tela para cada opção escolhida. No topo, aparecem o nome do usuário, o perfil e a data do sistema. Depois de cada ação, o resultado fica na tela até a pessoa apertar Enter. Quem desenha as telas é a classe `Tela`, no pacote `menu`.
+O sistema conta com duas interfaces independentes sobre a mesma camada de serviços:
+- **Terminal (`menu`):** cada passo abre uma tela nova no terminal (boas-vindas, login, menu do perfil e telas de ação), desenhada pela classe `Tela`.
+- **Web (`web`):** interface gráfica local servida em `http://localhost:8080` pela classe `WebMain` (usando o `HttpServer` nativo do JDK 17) com `index.html`, permitindo login por perfil, busca no catálogo, empréstimo, devolução, renovação, reservas, multas, manutenção de exemplares e avanço de data.
 
 ## Organização
 
@@ -55,6 +66,7 @@ Cada passo abre uma tela nova no terminal: boas-vindas, login, menu do perfil e 
 - `servico`: regras de empréstimo, reserva e login, além da data do sistema.
 - `dados`: a classe `Biblioteca`, a gravação em arquivo e os dados iniciais.
 - `menu`: as telas do terminal de cada perfil.
+- `web`: interface Web local (`WebMain` e `index.html`) sobre os mesmos serviços do sistema.
 
 ## Funcionalidades
 
@@ -823,7 +835,22 @@ classDiagram
     MenuPrincipal --> "1" Entrada
     MenuPrincipal ..> Usuario
 
+    class WebMain {
+        -Biblioteca biblioteca
+        -EmprestimoServico emprestimoServico
+        -ReservaServico reservaServico
+        -AutenticacaoServico autenticacao
+        +main(String[])$ void
+        +iniciar() void
+    }
+
     Main ..> MenuPrincipal
     Tela ..> Usuario
+    WebMain ..> ArquivoBiblioteca
+    WebMain --> "1" Biblioteca
+    WebMain --> "1" EmprestimoServico
+    WebMain --> "1" ReservaServico
+    WebMain --> "1" AutenticacaoServico
+    WebMain ..> DataSistema
 ```
 Os enums (`Perfil`, `EstadoExemplar`, `StatusEmprestimo`, `StatusReserva`, `StatusMulta`, `TipoTrabalho`) aparecem como tipo dos atributos.
